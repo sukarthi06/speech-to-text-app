@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { AuthService } from '../../services/auth-service';
 import { Footer } from '../../layout/footer/footer';
@@ -17,6 +17,8 @@ type LoginStatus = 'idle' | 'submitting' | 'error';
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+    
+  private readonly returnUrl = this.safeReturnUrl(inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl'));
 
   protected readonly status = signal<LoginStatus>('idle');
   private readonly model = signal({ email: '', password: '' });
@@ -34,7 +36,7 @@ export class Login {
           this.status.set('submitting');
           try {
             await this.auth.login(this.model());
-            await this.router.navigate(['/profile']);
+            await this.router.navigateByUrl(this.returnUrl);
           } catch {
             this.status.set('error');
           }
@@ -42,4 +44,8 @@ export class Login {
       },
     }
   );
+
+   private safeReturnUrl(url: string | null): string {
+    return url?.startsWith('/') && !url.startsWith('//') ? url : '/profile';
+  }
 }

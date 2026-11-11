@@ -42,7 +42,11 @@
   <div class="row">
     <div class="col-12 p-4">
       <h3>Transcript - Speaker Segments</h3>
+      @if (recordingService.diarization()) {
+      <app-speaker-segments [chunks]="recordingService.diarization()" />
+      } @else {
       <app-audio-transcript [segments]="segments()"></app-audio-transcript>
+      }
     </div>
   </div>
   <div class="row">

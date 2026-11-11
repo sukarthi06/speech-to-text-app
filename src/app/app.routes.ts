@@ -1,10 +1,19 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from '../guards/auth-guard';
+import { environment } from '../environments/environment';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', canActivate: [guestGuard], loadComponent: () => import('../features/login/login').then(m => m.Login) },
   { path: 'profile', canActivate: [authGuard], loadComponent: 
       () => import('../features/profile/profile').then(m => m.Profile) },
+  { path: 'recorder', canActivate: [authGuard], loadComponent:
+      () => import('../features/audio-recorder/audio-recorder').then(m => m.AudioRecorder) },
+   
+    ...(environment.production ? [] : [
+    { path: 'sandbox', canActivate: [authGuard], loadComponent: 
+        () => import('../features/sandbox/sandbox').then(m => m.Sandbox) },    
+  ]),
+  { path: '**', redirectTo: 'login' }
 
 ];

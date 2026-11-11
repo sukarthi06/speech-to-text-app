@@ -8,10 +8,12 @@ import { RecordingMetadata } from '../../types/audio-type';
 import { SoapNote, Icd10Code } from '../../types/clinical-type';
 import { PhysicianNoteService } from '../../services/physician-note-service';
 import { Icd10Codes } from "../icd10-codes/icd10-codes";
+import { RecordingService } from '../../services/recording-service';
+import { SpeakerSegments } from '../speaker-segments/speaker-segments';
 
 @Component({
   selector: 'app-audio-recorder',
-  imports: [AudioVisualizer, AudioTranscript, PhysicianNotes, Icd10Codes],
+  imports: [AudioVisualizer, AudioTranscript, PhysicianNotes, Icd10Codes, SpeakerSegments],
   templateUrl: './audio-recorder.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './audio-recorder.css',
@@ -31,6 +33,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
   private chunkCounter = 0;
   
   protected readonly noteService = inject(PhysicianNoteService);
+  protected readonly recordingService = inject(RecordingService);
 
   // Single source of truth for the recorder lifecycle.
   //   idle       -> nothing recorded yet
@@ -183,7 +186,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
 
     clearInterval(this.keepAlive);
     this.phase.set('processing');
-    //this.recordingId =  { value: '6f4bb276-73b4-4572-9f05-5edb28960ae5' };
+    //this.recordingId = 'c3244869-d942-496b-abd5-8e4c4aea03ac';
 
     // Stop audio immediately
     if (this.source) this.source.disconnect();
@@ -222,21 +225,17 @@ export class AudioRecorder implements OnInit, OnDestroy {
       this.phase.set('done');
       return;
     }
-    try {
-      await this.noteService.waitForNote(this.recordingId);
-      this.soapNote.set(this.noteService.note()?.soapNote ?? null);
-      this.icd10Codes.set(this.noteService.note()?.icd10Codes ?? null);
-    } finally {
+    await Promise.allSettled([
+      this.loadNote(this.recordingId),
+      this.recordingService.waitForDiarization(this.recordingId),
+    ]);
 
-      this.phase.set('done');
-      if (this.noteService.note() !== null) {
-        this.soapNote.set(this.noteService.note()?.soapNote ?? null);
-        this.icd10Codes.set(this.noteService.note()?.icd10Codes ?? null);
-        console.log("Received SOAP note at:", new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-      } else {
-        console.log('Physician note not available.');
-      }
+    this.phase.set('done');
+  }
 
-    }
+  private async loadNote(recordingId: string): Promise<void> {
+    await this.noteService.waitForNote(recordingId);
+    this.soapNote.set(this.noteService.note()?.soapNote ?? null);
+    this.icd10Codes.set(this.noteService.note()?.icd10Codes ?? null);
   }
 }

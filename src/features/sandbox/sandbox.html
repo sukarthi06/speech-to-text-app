@@ -1,0 +1,21 @@
+<app-header />
+
+<main class="sandbox-page container py-4">
+  <h1 class="h5 fw-bold mb-3">Sandbox</h1>
+
+  <div class="d-flex gap-2 mb-3">
+    <input #recordingId class="form-control" placeholder="Recording ID" />
+    <button type="button" class="btn btn-primary" [disabled]="status() === 'loading'"
+            (click)="loadDiarization(recordingId.value)">
+      Load diarization
+    </button>
+  </div>
+
+  @if (status() === 'error') {
+    <div class="alert alert-danger py-2 small">Unable to load the diarization.</div>
+  }
+
+  <app-speaker-segments [chunks]="chunks()" />
+</main>
+
+<app-footer />

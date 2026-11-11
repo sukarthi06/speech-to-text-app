@@ -1,0 +1,62 @@
+@if (chunks()) {
+  @if (segments().length > 0) {
+    <div class="speaker-segments">
+      <div class="speaker-segments__legend">
+        <button type="button" class="speaker-segments__filter"
+                [attr.aria-pressed]="selectedSpeaker() === null"
+                (click)="selectedSpeaker.set(null)">
+          All
+        </button>
+        @for (speaker of speakers(); track speaker) {
+          <button type="button" class="speaker-segments__filter"
+                  [attr.aria-pressed]="selectedSpeaker() === speaker"
+                  (click)="toggleSpeaker(speaker)">
+            <span class="speaker-segments__dot" [class]="speakerClass(speaker)"></span>{{ speakerName(speaker) }}
+          </button>
+        }
+        <div class="speaker-segments__search">
+          <input #search type="search" class="form-control form-control-sm" placeholder="Search"
+            aria-label="Search speaker segments" [value]="query()" (input)="query.set(search.value)" />
+          <svg class="speaker-segments__search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none"
+            stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </div>
+        <span class="speaker-segments__duration">{{ formatTime(duration()) }}</span>
+      </div>
+
+      @for (segment of pagedSegments(); track $index) {
+        <div class="speaker-segment" [class]="speakerClass(segment.speaker)">
+          <span class="speaker-segment__time">{{ formatTime(segment.start) }}</span>
+          <div class="speaker-segment__body">
+            <span class="speaker-segment__label">{{ speakerName(segment.speaker) }}</span>
+            <p class="speaker-segment__text">{{ segment.text }}</p>
+          </div>
+        </div>
+      }@empty {
+        <p class="speaker-segments__empty">No matching segments</p>
+      }
+      @if (pageCount() > 1) {
+        <nav class="speaker-segments__pager" aria-label="Speaker segments pages">
+          <button type="button" class="btn btn-outline-secondary btn-sm" aria-label="First page" [disabled]="page() === 0"
+            (click)="goTo(0)">&laquo;</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" aria-label="Previous page" [disabled]="page() === 0"
+            (click)="goTo(page() - 1)">&lsaquo;</button>
+        
+          @for (number of pageNumbers(); track number) {
+          <button type="button" class="btn btn-sm" [class]="number === page() ? 'btn-primary' : 'btn-outline-secondary'"
+            [attr.aria-current]="number === page() ? 'page' : null" (click)="goTo(number)">{{ number + 1 }}</button>
+          }
+        
+          <button type="button" class="btn btn-outline-secondary btn-sm" aria-label="Next page"
+            [disabled]="page() === pageCount() - 1" (click)="goTo(page() + 1)">&rsaquo;</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" aria-label="Last page"
+            [disabled]="page() === pageCount() - 1" (click)="goTo(pageCount() - 1)">&raquo;</button>
+        </nav>
+      }
+    </div>
+  } @else {
+    <p class="speaker-segments__empty">No speaker segments found</p>
+  }
+}

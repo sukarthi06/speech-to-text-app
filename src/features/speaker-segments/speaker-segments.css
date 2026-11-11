@@ -1,0 +1,123 @@
+.speaker-1 { --speaker-color: #1d9e75; --speaker-bg: #e1f5ee; --speaker-text: #085041; }
+.speaker-2 { --speaker-color: #7f77dd; --speaker-bg: #eeedfe; --speaker-text: #3c3489; }
+.speaker-3 { --speaker-color: #d85a30; --speaker-bg: #faece7; --speaker-text: #712b13; }
+.speaker-4 { --speaker-color: #d4537e; --speaker-bg: #fbeaf0; --speaker-text: #72243e; }
+
+.speaker-segments {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.speaker-segments__legend {
+  display: flex;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.8rem;
+  color: #6b7280;
+  align-items: center;
+}
+
+.speaker-segments__search {
+  position: relative;
+  width: 200px;
+  margin-left: auto;
+}
+
+.speaker-segments__search input {
+  padding-right: 2rem;
+}
+
+.speaker-segments__search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.speaker-segments__search-icon {
+  position: absolute;
+  top: 50%;
+  right: 0.6rem;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+.speaker-segments__dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--speaker-color);
+}
+
+.speaker-segment {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.speaker-segment__time {
+  padding-top: 2px;
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.speaker-segment__body {
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--speaker-color);
+}
+
+.speaker-segment__label {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  background: var(--speaker-bg);
+  color: var(--speaker-text);
+}
+
+.speaker-segment__text {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #1e293b;
+}
+
+.speaker-segments__empty {
+  margin: 0;
+  padding: 1.5rem;
+  color: #9ca3af;
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.speaker-segments__filter {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.97rem;
+  cursor: pointer;
+}
+
+.speaker-segments__filter[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.speaker-segments__pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
