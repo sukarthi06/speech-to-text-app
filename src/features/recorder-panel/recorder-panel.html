@@ -1,0 +1,68 @@
+<div class="recorder-panel" [attr.data-phase]="phase()">
+  <div class="recorder-panel__bars">
+    @for (level of levels(); track $index) {
+      <span class="recorder-panel__bar"
+            [style.height.px]="6 + level * (phase() === 'processing' ? 22 : 80)"></span>
+    }
+
+    @switch (phase()) {
+      @case ('idle') {
+        <p class="recorder-panel__hint">Press the microphone to start</p>
+      }
+      @case ('processing') {
+        <p class="recorder-panel__hint">Preparing your notes…</p>
+      }
+    }
+  </div>
+
+  <div class="recorder-panel__controls">
+    <span class="recorder-panel__time">{{ formatTime(elapsed()) }}</span>
+
+    <button type="button" class="recorder-panel__btn recorder-panel__btn--start"
+            [disabled]="!canStart()" (click)="start.emit()"
+            [attr.aria-label]="phase() === 'paused' ? 'Resume recording' : 'Start recording'">
+      @if (phase() === 'paused') {
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      } @else {
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="9" y="2" width="6" height="12" rx="3" />
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v4" />
+        </svg>
+      }
+    </button>
+
+    <button type="button" class="recorder-panel__btn recorder-panel__btn--pause"
+            [disabled]="!canPause()" (click)="pause.emit()" aria-label="Pause recording">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+        <rect x="6" y="5" width="4" height="14" rx="1" />
+        <rect x="14" y="5" width="4" height="14" rx="1" />
+      </svg>
+    </button>
+
+    <button type="button" class="recorder-panel__btn recorder-panel__btn--stop"
+            [disabled]="!canStop()" (click)="stop.emit()" aria-label="Stop recording">
+      @if (phase() === 'processing') {
+        <svg class="recorder-panel__spinner" viewBox="0 0 24 24" width="20" height="20" fill="none"
+             stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 3a9 9 0 1 0 9 9" />
+        </svg>
+      } @else {
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <rect x="6" y="6" width="12" height="12" rx="2" />
+        </svg>
+      }
+    </button>
+
+    <span class="recorder-panel__status" role="status">
+      @switch (phase()) {
+        @case ('idle') { Ready }
+        @case ('recording') { <span class="recorder-panel__dot"></span>Rec }
+        @case ('paused') { Paused }
+        @case ('processing') { Processing… }
+        @case ('done') { Done }
+      }
+    </span>
+  </div>
+</div>

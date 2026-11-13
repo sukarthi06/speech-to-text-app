@@ -1,19 +1,18 @@
 import { Component, computed, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
-import { AudioVisualizer } from '../audio-visualizer/audio-visualizer';
 import { environment } from '../../environments/environment';
-import { AudioTranscript } from '../audio-transcript/audio-transcript';
 import { TranscriptResponse, TranscriptSegment } from '../../types/transcript-segment';
-import { PhysicianNotes } from '../physician-notes/physician-notes';
 import { RecordingMetadata } from '../../types/audio-type';
 import { SoapNote, Icd10Code } from '../../types/clinical-type';
 import { PhysicianNoteService } from '../../services/physician-note-service';
-import { Icd10Codes } from "../icd10-codes/icd10-codes";
 import { RecordingService } from '../../services/recording-service';
-import { SpeakerSegments } from '../speaker-segments/speaker-segments';
+import { Footer } from '../../layout/footer/footer';
+import { Header } from '../../layout/header/header';
+import { RecorderPanel, RecorderPhase } from '../recorder-panel/recorder-panel';
+import { RecorderResults } from '../recorder-results/recorder-results';
 
 @Component({
   selector: 'app-audio-recorder',
-  imports: [AudioVisualizer, AudioTranscript, PhysicianNotes, Icd10Codes, SpeakerSegments],
+  imports: [RecorderPanel, RecorderResults, Header, Footer],
   templateUrl: './audio-recorder.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './audio-recorder.css',
@@ -41,7 +40,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
   //   paused     -> capture suspended, can resume or stop
   //   processing -> Stop pressed, waiting for the physician note (spinner)
   //   done       -> note received OR not; everything locked
-  public phase = signal<'idle' | 'recording' | 'paused' | 'processing' | 'done'>('idle');
+    public phase = signal<RecorderPhase>('idle');
 
   // Each button reads exactly one of these.
   public canStart = computed(() => this.phase() === 'idle' || this.phase() === 'paused');
@@ -137,7 +136,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
     // Create analyser node for visualizer
     const analyserNode = this.audioContext.createAnalyser();
     analyserNode.fftSize = 2048;
-    analyserNode.smoothingTimeConstant = 0.8;    
+    analyserNode.smoothingTimeConstant = 0.55;    
     this.analyser.set(analyserNode);
 
     // Get microphone

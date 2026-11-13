@@ -1,0 +1,52 @@
+<section class="recorder-results">    
+  <div class="recorder-results__tabs" role="tablist" aria-label="Recording results">
+
+    <button type="button" role="tab" class="recorder-results__tab"
+            [class.is-active]="activeTab() === 'soap'"
+            [attr.aria-selected]="activeTab() === 'soap'"
+            (click)="activeTab.set('soap')">
+      Physician notes
+      @if (hasSoapNote()) {
+        <span class="recorder-results__dot" aria-label="Ready"></span>
+      }
+    </button>
+
+    <button type="button" role="tab" class="recorder-results__tab"
+            [class.is-active]="activeTab() === 'icd'"
+            [attr.aria-selected]="activeTab() === 'icd'"
+            (click)="activeTab.set('icd')">
+      ICD-10 codes
+      @if (icdCount() > 0) {
+        <span class="recorder-results__badge">{{ icdCount() }}</span>
+      }
+    </button>    
+
+    <button type="button" role="tab" class="recorder-results__tab"
+            [class.is-active]="activeTab() === 'segments'"
+            [attr.aria-selected]="activeTab() === 'segments'"
+            (click)="activeTab.set('segments')">
+      Speaker segments
+      @if (hasSegments()) {
+        <span class="recorder-results__dot" aria-label="Ready"></span>
+      }
+    </button>
+  </div>
+
+  <div class="recorder-results__panel" role="tabpanel">
+    @switch (activeTab()) {
+      @case ('icd') {
+        <app-icd10-codes [icd10Codes]="icd10Codes()" />
+      }
+      @case ('soap') {
+        <app-physician-notes [soapNote]="soapNote()" />
+      }
+      @case ('segments') {
+        @if (diarization()) {
+          <app-speaker-segments [chunks]="diarization()" />
+        } @else {
+          <app-audio-transcript [segments]="liveSegments()" />
+        }
+      }
+    }
+  </div>
+</section>

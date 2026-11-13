@@ -1,0 +1,123 @@
+.recorder-panel {
+  --bar-color: #85b7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+  padding: 1.25rem;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.recorder-panel__bars {
+  position: relative;
+  flex: 1;
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 8px;
+  background: var(--brand-blue);
+}
+
+.recorder-panel__bar {
+  width: 6px;
+  border-radius: 3px;
+  background: var(--bar-color);
+  transition: height 0.05s linear, opacity 0.2s ease;
+}
+
+.recorder-panel[data-phase='paused'] .recorder-panel__bar {
+  opacity: 0.35;
+}
+
+.recorder-panel__hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.75rem;
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.recorder-panel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.recorder-panel__time,
+.recorder-panel__status {
+  min-width: 90px;
+  font-size: 0.85rem;
+}
+
+.recorder-panel__time {
+  text-align: right;
+  font-family: ui-monospace, monospace;
+  color: #6b7280;
+}
+
+.recorder-panel__status {
+  color: #6b7280;
+}
+
+.recorder-panel__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.recorder-panel__btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.recorder-panel__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.recorder-panel__btn--start { background: #eaf3de; color: #3b6d11; }
+.recorder-panel__btn--pause { background: #faeeda; color: #854f0b; }
+.recorder-panel__btn--stop  { background: #fcebeb; color: #a32d2d; }
+
+.recorder-panel__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #e24b4a;
+}
+
+.recorder-panel[data-phase='recording'] .recorder-panel__status {
+  color: #a32d2d;
+}
+
+.recorder-panel__spinner {
+  animation: recorder-panel-spin 1s linear infinite;
+}
+
+@keyframes recorder-panel-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recorder-panel__bar,
+  .recorder-panel__spinner {
+    transition: none;
+    animation: none;
+  }
+}
