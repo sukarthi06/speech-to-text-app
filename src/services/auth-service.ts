@@ -19,13 +19,29 @@ export class AuthService {
 
   readonly accessToken = this.token.asReadonly();
   readonly isAuthenticated = computed(() => this.token() !== null);
+  readonly loginInProgress = signal(false);
 
   async login(request: LoginRequest): Promise<void> {
+  this.loginInProgress.set(true);
+
+  try {
+    if (this.refreshInFlight) {
+      await this.refreshInFlight;
+    }
+
     const response = await firstValueFrom(
-      this.http.post<AuthResponse>(`${this.baseUrl}/api/auth/login`, request, { withCredentials: true })
+      this.http.post<AuthResponse>(
+        `${this.baseUrl}/api/auth/login`,
+        request,
+        { withCredentials: true },
+      ),
     );
+
     this.token.set(response.accessToken);
+  } finally {
+    this.loginInProgress.set(false);
   }
+}
   
   refresh(): Promise<boolean> {
     this.refreshInFlight ??= this.requestRefresh().finally(() => (this.refreshInFlight = null));

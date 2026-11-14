@@ -95,6 +95,8 @@
               ]
             },
             "uat": {
+              "optimization": true,
+              "sourceMap": false,
               "budgets": [
                 {
                   "type": "initial",
