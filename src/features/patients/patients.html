@@ -1,0 +1,131 @@
+<app-header />
+
+<main class="patients-page container-fluid px-4 py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Patients</h1>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-primary" (click)="patientDialog.openForAdd()">
+        <svg class="add-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14" />
+          <path d="M5 12h14" />
+        </svg>
+        Add patient
+      </button>
+      <app-patient-upload (started)="actionResult.set(null)" (completed)="onUploadCompleted($event)" />
+    </div>
+  </div>
+
+  <app-patient-action-summary [result]="actionResult()" (dismissed)="actionResult.set(null)" />
+
+  @if (loadError()) {
+    <div class="alert alert-danger" role="alert">{{ loadError() }}</div>
+  }
+
+  <div class="search-row mb-3">
+      <app-patient-search [query]="searchText()" (queryChange)="onSearch($event)" />
+  </div>
+  <div class="card">    
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            @for (col of columns; track col.key) {
+              <th [style.width]="col.width"
+                [attr.aria-sort]="sortColumn() === col.key ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : null">
+                <button type="button" class="sort-button" (click)="onSort(col.key)">
+                  {{ col.label }}
+                  <span class="sort-icon" [class.active]="sortColumn() === col.key" aria-hidden="true">
+                    {{ sortColumn() === col.key ? (sortDirection() === 'asc' ? '▲' : '▼') : '↕' }}
+                  </span>
+                </button>
+              </th>
+            }
+            <th class="actions-col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr>
+              <td colspan="7" class="text-center text-secondary py-5">
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Loading patients…
+              </td>
+            </tr>
+          } @else {
+            @for (p of pagedPatients(); track p.patientId) {
+              <tr class="patient-row" tabindex="0" title="Click to edit" (click)="patientDialog.openForEdit(p)"
+                (keydown.enter)="patientDialog.openForEdit(p)">
+                <td>{{ p.title }} {{ p.name }}</td>
+                <td>{{ p.mrn }}</td>
+                <td>{{ p.doB | date: 'mediumDate' : 'UTC' }}</td>
+                <td>{{ p.sex ?? '—' }}</td>
+                <td>{{ p.phone ?? '—' }}</td>
+                <td>{{ p.email ?? '—' }}</td>
+                <td class="actions-col">
+                  <button type="button" class="btn btn-link delete-button" aria-label="Delete patient" title="Delete"
+                    (click)="$event.stopPropagation(); deleteDialog.open(p)" (keydown.enter)="$event.stopPropagation()">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 7h16" />
+                      <path d="M10 11v6" />
+                      <path d="M14 11v6" />
+                      <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12" />
+                      <path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="text-secondary text-center py-4">
+                  @if (searchText().trim()) {
+                    No patients match your search.
+                  } @else {
+                    No patients yet. Upload a CSV or Excel file to add them.
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <div class="page-info small">
+        <label class="page-jump">
+          Page
+          <input #pageInput type="number" class="form-control form-control-sm" min="1" [max]="pageCount()"
+            [value]="pageNumber()" [disabled]="loading()" (change)="goToPage(pageInput)"
+            (keydown.enter)="goToPage(pageInput)" />
+          of {{ pageCount() }}
+        </label>
+        <span>
+          ·
+          @if (searchText().trim()) {
+          {{ filteredPatients().length }} of {{ patients().length }} patients
+          } @else {
+          {{ patients().length }} patients
+          }
+          @if (limitReached()) { (showing the first {{ patients().length }}) }
+        </span>
+      </div>
+    
+      <div class="btn-group">
+        <button class="btn btn-outline-secondary btn-sm" type="button" [disabled]="loading() || pageNumber() === 1"
+          (click)="pageNumber.set(1)">First</button>
+        <button class="btn btn-outline-secondary btn-sm" type="button" [disabled]="loading() || pageNumber() === 1"
+          (click)="pageNumber.set(pageNumber() - 1)">Previous</button>
+        <button class="btn btn-outline-secondary btn-sm" type="button" [disabled]="loading() || pageNumber() >= pageCount()"
+          (click)="pageNumber.set(pageNumber() + 1)">Next</button>
+        <button class="btn btn-outline-secondary btn-sm" type="button" [disabled]="loading() || pageNumber() >= pageCount()"
+          (click)="pageNumber.set(pageCount())">Last</button>
+      </div>
+    </div>
+  </div>
+  <app-patient-dialog #patientDialog (saved)="onPatientSaved()" />
+  <app-patient-delete-dialog #deleteDialog (completed)="onPatientDeleted($event)" />
+</main>
+
+<app-footer />

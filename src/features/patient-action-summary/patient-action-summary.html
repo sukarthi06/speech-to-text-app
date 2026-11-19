@@ -1,0 +1,40 @@
+@if (result(); as r) {
+  @switch (r.action) {
+    @case ('upload') {
+      @if (r.outcome.status === 'failed') {
+        <div class="alert alert-danger alert-dismissible" role="alert">
+          <ul class="mb-0">
+            @for (message of r.outcome.errors; track $index) { <li>{{ message }}</li> }
+          </ul>
+          <button type="button" class="btn-close" aria-label="Close" (click)="dismissed.emit()"></button>
+        </div>
+      } @else {
+        <div class="alert alert-dismissible" role="status"
+             [class]="r.outcome.result.rejected ? 'alert-warning' : 'alert-success'">
+          {{ r.outcome.result.created }} created, {{ r.outcome.result.reactivated }} reactivated,
+          {{ r.outcome.result.rejected }} rejected.
+          @if (r.outcome.rejectedRows.length) {
+            <ul class="mb-0 mt-2">
+              @for (item of r.outcome.rejectedRows; track item.row) {
+                <li>Row {{ item.row }}: {{ item.outcome === 'AlreadyExists' ? 'MRN already exists' : 'duplicate MRN in file' }}</li>
+              }
+            </ul>
+          }
+          <button type="button" class="btn-close" aria-label="Close" (click)="dismissed.emit()"></button>
+        </div>
+      }
+    }
+
+    @case ('delete') {
+      <div class="alert alert-dismissible" role="status"
+           [class]="r.status === 'deleted' ? 'alert-success' : 'alert-danger'">
+        @switch (r.status) {
+          @case ('deleted') { Patient deleted. }
+          @case ('notFound') { This patient no longer exists. It may have already been deleted. }
+          @default { Couldn't delete the patient. Try again. }
+        }
+        <button type="button" class="btn-close" aria-label="Close" (click)="dismissed.emit()"></button>
+      </div>
+    }
+  }
+}

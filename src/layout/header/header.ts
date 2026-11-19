@@ -1,17 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth-service';
 
 @Component({
   selector: 'app-header',
-  template: `
-    <span class="brand">AI Medical Scribe</span>
-    @if (auth.isAuthenticated()) {
-      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="logout()">Log out</button>
-    }
-  `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink, RouterLinkActive],
+  templateUrl: './header.html',
   styleUrl: './header.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Header {
   protected readonly auth = inject(AuthService);

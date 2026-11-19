@@ -6,6 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
+import { Location } from '@angular/common';
 import { AuthService } from '../services/auth-service';
 
 @Component({
@@ -20,6 +21,7 @@ export class App {
 
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
 
   constructor() {
     afterNextRender(() => {
@@ -33,7 +35,7 @@ export class App {
     const restored = await this.auth.refresh();
     if (!restored || this.auth.loginInProgress()) return;
 
-    const tree = this.router.parseUrl(this.router.url);
+    const tree = this.router.parseUrl(this.location.path());
     const path =
       tree.root.children['primary']?.segments.map(segment => segment.path).join('/') ?? '';
 

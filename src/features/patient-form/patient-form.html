@@ -1,0 +1,155 @@
+<form [formRoot]="patientForm" novalidate>
+  @if (serverError()) {
+    <div class="alert alert-danger py-2 small" role="alert">{{ serverError() }}</div>
+  }
+
+  <!-- Patient details -->
+  <div class="section-title">Patient details</div>
+  <div class="row g-3">
+    <div class="col-3">
+      <label for="title" class="form-label small">Title</label>
+      <select id="title" class="form-select" [formField]="patientForm.title">
+        <option value="">Select…</option>
+        @for (t of titleOptions(); track t) { <option [value]="t">{{ t }}</option> }
+      </select>
+    </div>
+
+    <div class="col-9">
+      <label for="name" class="form-label small">Full name <span class="required">*</span></label>
+      <input id="name" class="form-control" autocomplete="off" placeholder="Alex Sample"
+             [formField]="patientForm.name"
+             [class.is-invalid]="patientForm.name().touched() && patientForm.name().invalid()" />
+      @if (patientForm.name().touched() && patientForm.name().invalid()) {
+        <div class="invalid-feedback">{{ patientForm.name().errors()[0].message }}</div>
+      }
+    </div>
+
+    <div class="col-md-6">
+      <label for="mrn" class="form-label small">MRN <span class="required">*</span></label>
+      <input id="mrn" class="form-control" autocomplete="off" placeholder="MRN-******"
+             [formField]="patientForm.mrn"
+             [class.is-invalid]="patientForm.mrn().touched() && patientForm.mrn().invalid()" />
+      @if (patientForm.mrn().touched() && patientForm.mrn().invalid()) {
+        <div class="invalid-feedback">{{ patientForm.mrn().errors()[0].message }}</div>
+      }
+    </div>
+
+    <div class="col-md-6">
+      <label for="doB" class="form-label small">Date of birth <span class="required">*</span></label>
+      <input id="doB" type="date" class="form-control" autocomplete="off"
+             [formField]="patientForm.doB"
+             [class.is-invalid]="patientForm.doB().touched() && patientForm.doB().invalid()" />
+      @if (patientForm.doB().touched() && patientForm.doB().invalid()) {
+        <div class="invalid-feedback">{{ patientForm.doB().errors()[0].message }}</div>
+      }
+    </div>
+
+    <div class="col-md-6">
+      <label for="sex" class="form-label small">Sex</label>
+      <select id="sex" class="form-select" [formField]="patientForm.sex">
+        <option value="">Select…</option>
+        @for (o of sexOptions; track o.value) { <option [value]="o.value">{{ o.label }}</option> }
+      </select>
+    </div>
+
+    <div class="col-md-6">
+      <label for="sexByBirth" class="form-label small">Sex at birth</label>
+      <select id="sexByBirth" class="form-select" [formField]="patientForm.sexByBirth">
+        <option value="">Select…</option>
+        @for (o of sexByBirthOptions; track o.value) { <option [value]="o.value">{{ o.label }}</option> }
+      </select>
+    </div>
+  </div>
+
+  <!-- Contact -->
+  <div class="section-title">Contact</div>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label for="email" class="form-label small">Email</label>
+      <input id="email" type="email" class="form-control" autocomplete="off" placeholder="name@example.com"
+             [formField]="patientForm.email"
+             [class.is-invalid]="patientForm.email().touched() && patientForm.email().invalid()" />
+      @if (patientForm.email().touched() && patientForm.email().invalid()) {
+        <div class="invalid-feedback">{{ patientForm.email().errors()[0].message }}</div>
+      }
+    </div>
+
+    <div class="col-md-6">
+      <label for="phone" class="form-label small">Phone</label>
+      <input id="phone" type="tel" class="form-control" autocomplete="off" placeholder="555-123-4567"
+             [formField]="patientForm.phone" (blur)="formatPhone()"
+             [class.is-invalid]="patientForm.phone().touched() && patientForm.phone().invalid()" />
+      @if (patientForm.phone().touched() && patientForm.phone().invalid()) {
+        <div class="invalid-feedback">{{ patientForm.phone().errors()[0].message }}</div>
+      }
+    </div>
+  </div>
+
+  <!-- Address -->
+  <div class="section-title">Address</div>
+  <div class="row g-3">
+    <div class="col-12">
+      <label for="addressLine1" class="form-label small">Address line 1</label>
+      <input id="addressLine1" class="form-control" autocomplete="off" placeholder="# Street name"
+             [formField]="patientForm.addressLine1"
+             [class.is-invalid]="patientForm.addressLine1().touched() && patientForm.addressLine1().invalid()" />
+      @if (patientForm.addressLine1().touched() && patientForm.addressLine1().invalid()) {
+        <div class="invalid-feedback">{{ patientForm.addressLine1().errors()[0].message }}</div>
+      }
+    </div>
+
+    <div class="col-12">
+      <label for="addressLine2" class="form-label small">Address line 2</label>
+      <input id="addressLine2" class="form-control" autocomplete="off" placeholder="Apt, suite, building"
+             [formField]="patientForm.addressLine2"
+             [class.is-invalid]="patientForm.addressLine2().touched() && patientForm.addressLine2().invalid()" />
+      @if (patientForm.addressLine2().touched() && patientForm.addressLine2().invalid()) {
+        <div class="invalid-feedback">{{ patientForm.addressLine2().errors()[0].message }}</div>
+      }
+    </div>
+
+    <div class="col-md-5">
+      <label for="city" class="form-label small">City</label>
+      <input id="city" class="form-control" autocomplete="off" placeholder="City"
+             [formField]="patientForm.city"
+             [class.is-invalid]="patientForm.city().touched() && patientForm.city().invalid()" />
+      @if (patientForm.city().touched() && patientForm.city().invalid()) {
+        <div class="invalid-feedback">{{ patientForm.city().errors()[0].message }}</div>
+      }
+    </div>
+
+    <div class="col-md-4">
+      <label for="state" class="form-label small">State</label>
+      <input id="state" class="form-control" autocomplete="off" placeholder="State"
+             [formField]="patientForm.state"
+             [class.is-invalid]="patientForm.state().touched() && patientForm.state().invalid()" />
+      @if (patientForm.state().touched() && patientForm.state().invalid()) {
+        <div class="invalid-feedback">{{ patientForm.state().errors()[0].message }}</div>
+      }
+    </div>
+
+    <div class="col-md-3">
+      <label for="zip" class="form-label small">Zip</label>
+      <input id="zip" class="form-control" autocomplete="off" placeholder="Zip"
+             [formField]="patientForm.zip"
+             [class.is-invalid]="patientForm.zip().touched() && patientForm.zip().invalid()" />
+      @if (patientForm.zip().touched() && patientForm.zip().invalid()) {
+        <div class="invalid-feedback">{{ patientForm.zip().errors()[0].message }}</div>
+      }
+    </div>
+  </div>
+
+  <!-- Buttons -->
+  <div class="form-actions">
+    <button type="button" class="btn btn-outline-primary" [disabled]="saving()" (click)="cancelled.emit()">
+      Cancel
+    </button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      @if (saving()) {
+        <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> Saving…
+      } @else {
+        {{ submitLabel() }}
+      }
+    </button>
+  </div>
+</form>

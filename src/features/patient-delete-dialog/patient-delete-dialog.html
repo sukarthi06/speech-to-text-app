@@ -1,0 +1,27 @@
+<dialog #dialog class="delete-dialog" aria-labelledby="delete-dialog-title"
+        (close)="onClosed()" (cancel)="onCancel($event)">
+  <div class="dialog-header">
+    <h2 id="delete-dialog-title" class="h5 mb-0">Delete patient</h2>
+    <button type="button" class="btn-close" aria-label="Close" [disabled]="deleting()" (click)="close()"></button>
+  </div>
+
+  <div class="dialog-body">
+    @if (patient(); as p) {
+      <p class="mb-1">Delete <strong>{{ p.name }}</strong> (MRN {{ p.mrn }})?</p>
+      <p class="text-secondary small mb-0">The patient will be removed from your list.</p>
+    }
+
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline-primary" [disabled]="deleting()" (click)="close()">
+        Cancel
+      </button>
+      <button type="button" class="btn btn-danger" [disabled]="deleting()" (click)="confirmDelete()">
+        @if (deleting()) {
+          <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> Deleting…
+        } @else {
+          Delete
+        }
+      </button>
+    </div>
+  </div>
+</dialog>

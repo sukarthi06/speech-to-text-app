@@ -1,0 +1,55 @@
+.section-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.section-title:first-of-type {
+  margin-top: 0;
+}
+
+.required {
+  color: #a32d2d;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+/* Cancel: brand-blue outline (Save already uses the global brand-blue btn-primary) */
+.btn-outline-primary {
+  --bs-btn-color: var(--brand-blue);
+  --bs-btn-border-color: var(--brand-blue);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--brand-blue);
+  --bs-btn-hover-border-color: var(--brand-blue);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--brand-blue-hover);
+  --bs-btn-active-border-color: var(--brand-blue-hover);
+  --bs-btn-disabled-color: var(--brand-blue);
+  --bs-btn-disabled-border-color: var(--brand-blue);
+}
+
+.form-control::placeholder {
+  color: #b8bec7;
+  opacity: 1;
+}
+
+.form-select:has(option[value=""]:checked) {
+  color: #b8bec7;
+}
+
+.form-select option {
+  color: #212529;
+}
+
+/* Hide the placeholder as soon as the field is clicked or tabbed into */
+.form-control:focus::placeholder {
+  color: transparent;
+}

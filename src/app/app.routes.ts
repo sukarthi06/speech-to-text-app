@@ -9,6 +9,8 @@ export const routes: Routes = [
       () => import('../features/profile/profile').then(m => m.Profile) },
   { path: 'recorder', canActivate: [authGuard], loadComponent:
       () => import('../features/audio-recorder/audio-recorder').then(m => m.AudioRecorder) },
+  { path: 'patients', canActivate: [authGuard], loadComponent:
+    () => import('../features/patients/patients').then(m => m.Patients) },
    
     ...(environment.production ? [] : [
     { path: 'sandbox', canActivate: [authGuard], loadComponent: 

@@ -1,0 +1,19 @@
+<dialog #dialog class="patient-dialog" aria-labelledby="patient-dialog-title"
+        (close)="onClosed()" (cancel)="onCancel($event)">
+  <div class="dialog-header">
+    <h2 id="patient-dialog-title" class="h5 mb-0">{{ title() }}</h2>
+    <button type="button" class="btn-close" aria-label="Close" [disabled]="saving()" (click)="close()"></button>
+  </div>
+
+  <div class="dialog-body">
+    @if (isOpen()) {
+      <app-patient-form
+        [initial]="initial()"
+        [submitLabel]="submitLabel()"
+        [saving]="saving()"
+        [serverError]="serverError()"
+        (submitted)="onSubmitted($event)"
+        (cancelled)="close()" />
+    }
+  </div>
+</dialog>

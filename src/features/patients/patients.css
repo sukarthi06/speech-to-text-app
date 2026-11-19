@@ -1,0 +1,150 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.patients-page {
+  flex: 1;
+}
+
+.card {
+  border-color: #e5e7eb;
+}
+
+.table {
+  table-layout: fixed;
+  min-width: 900px; /* below this, the table scrolls sideways instead of squashing */
+}
+
+.table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table thead th {
+  background: var(--brand-blue);
+  color: #fff;
+  font-weight: 500;
+  border-bottom-color: var(--brand-blue);
+}
+
+.card-footer {
+  background: var(--brand-blue);
+  border-top-color: var(--brand-blue);
+}
+
+.card-footer .text-secondary {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.card-footer .btn-outline-secondary {
+  --bs-btn-color: #fff;
+  --bs-btn-border-color: rgba(255, 255, 255, 0.6);
+  --bs-btn-hover-color: var(--brand-blue);
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-border-color: #fff;
+  --bs-btn-active-color: var(--brand-blue);
+  --bs-btn-active-bg: #fff;
+  --bs-btn-active-border-color: #fff;
+  --bs-btn-disabled-color: rgba(255, 255, 255, 0.45);
+  --bs-btn-disabled-border-color: rgba(255, 255, 255, 0.3);
+}
+
+.page-info {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.page-jump {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.page-jump input {
+  width: 3.5rem;
+  text-align: center;
+}
+
+.search-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.search-row app-patient-search {
+  width: 100%;
+  max-width: 420px;
+}
+
+.add-icon {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.4rem;
+  vertical-align: -0.15em;
+}
+
+.patient-row {
+  cursor: pointer;
+}
+
+.patient-row:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: -2px;
+}
+
+.actions-col {
+  width: 5%;
+  text-align: center;
+}
+
+.delete-button {
+  padding: 0.25rem;
+  color: #6b7280;
+  line-height: 1;
+}
+
+.delete-button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.delete-button:hover,
+.delete-button:focus-visible {
+  color: #dc3545;
+}
+
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.sort-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.sort-icon {
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
+.sort-icon.active,
+.sort-button:hover .sort-icon {
+  opacity: 1;
+}
