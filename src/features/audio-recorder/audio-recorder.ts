@@ -9,6 +9,7 @@ import { Footer } from '../../layout/footer/footer';
 import { Header } from '../../layout/header/header';
 import { RecorderPanel, RecorderPhase } from '../recorder-panel/recorder-panel';
 import { RecorderResults } from '../recorder-results/recorder-results';
+import { AuthService } from '../../services/auth-service';
 
 @Component({
   selector: 'app-audio-recorder',
@@ -31,6 +32,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
   allChunks: Float32Array[] = [];
   private chunkCounter = 0;
   
+  private readonly auth = inject(AuthService);
   protected readonly noteService = inject(PhysicianNoteService);
   protected readonly recordingService = inject(RecordingService);
 
@@ -96,8 +98,12 @@ export class AudioRecorder implements OnInit, OnDestroy {
     };
   }
   
-  ngOnInit() {    
-    this.chunkWorker.postMessage({ type: 'init', websocketUrl: environment.websocketUrl });
+    ngOnInit() {
+    this.chunkWorker.postMessage({
+      type: 'init',
+      websocketUrl: environment.websocketUrl,
+      accessToken: this.auth.accessToken()
+    });
   }
 
   ngOnDestroy(): void {

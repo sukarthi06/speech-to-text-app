@@ -4,8 +4,11 @@ export class SocketClient {
 
     private socket!: WebSocket;
 
-    connect(url: string) {
-        this.socket = new WebSocket(url);
+    connect(url: string, accessToken?: string) {
+        const target = accessToken
+            ? `${url}?access_token=${encodeURIComponent(accessToken)}`
+            : url;
+        this.socket = new WebSocket(target);
 
         this.socket.onopen = () => {
             console.log('Connected to server');

@@ -14,7 +14,7 @@ addEventListener('message', ({ data }) => {
     case 'init':
       websocketUrl = data.websocketUrl;
       socketClient ??= new SocketClient();
-      socketClient.connect(websocketUrl);
+      socketClient.connect(websocketUrl, data.accessToken);
 
       break;
     case 'metaData':
