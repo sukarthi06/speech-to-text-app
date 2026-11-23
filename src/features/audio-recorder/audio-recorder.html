@@ -3,10 +3,13 @@
 <main class="recorder-page container-fluid">
   <div class="row">
     <div class="col-12 p-4">
+      @if (recordingLimit.limitMessage(); as limitMessage) {
+      <div class="alert alert-warning" role="alert">{{ limitMessage }}</div>
+      }
       <app-recorder-panel class="recorder-panel-host"
-        [analyser]="analyser()" [phase]="phase()"
-        [canStart]="canStart()" [canPause]="canPause()" [canStop]="canStop()"
-        (start)="startAudio()" (pause)="pauseAudio()" (stop)="stopAudio()" />
+        [analyser]="analyser()" [phase]="phase()" [canStart]="canStart()"
+        [canPause]="canPause()" [canStop]="canStop()" (start)="startAudio()"
+        (pause)="pauseAudio()" (stop)="stopAudio()" />
     </div>
   </div>
   <div class="row recorder-results-row">
@@ -20,4 +23,8 @@
   </div>
 </main>
 
+<app-recording-reminder-dialog
+  [open]="recordingLimit.reminderVisible()"
+  (continued)="recordingLimit.continueRecording()"
+  (stopped)="stopAudio()" />
 <app-footer />

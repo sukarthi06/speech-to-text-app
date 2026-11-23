@@ -1,0 +1,25 @@
+<dialog #dialog class="reminder-dialog" role="alertdialog"
+        aria-labelledby="reminder-title" aria-describedby="reminder-text"
+        (cancel)="onCancel($event)">
+  <div class="dialog-header">
+    <h2 id="reminder-title" class="h5 mb-0">Still recording</h2>
+  </div>
+
+  <div class="dialog-body">
+    <p id="reminder-text" class="mb-1">Your recording is still running. Do you want to keep recording?</p>
+    <p class="text-secondary small mb-0">
+      The recording stops automatically if you don't respond within
+      {{ limits.reminderResponseMinutes }} minutes. If you continue, you will be reminded again in
+      {{ limits.snoozeMinutes }} minutes. The maximum recording time is {{ limits.maxMinutes }} minutes.
+    </p>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline-primary" (click)="stopped.emit()">
+        Stop recording
+      </button>
+      <button type="button" class="btn btn-primary" (click)="continued.emit()">
+        Continue recording
+      </button>
+    </div>
+  </div>
+</dialog>

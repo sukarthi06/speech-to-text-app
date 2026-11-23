@@ -10,13 +10,16 @@ import { Header } from '../../layout/header/header';
 import { RecorderPanel, RecorderPhase } from '../recorder-panel/recorder-panel';
 import { RecorderResults } from '../recorder-results/recorder-results';
 import { AuthService } from '../../services/auth-service';
+import { RecordingLimitService } from '../../services/recording-limit-service';
+import { RecordingReminderDialog } from '../recording-reminder-dialog/recording-reminder-dialog';
 
 @Component({
   selector: 'app-audio-recorder',
-  imports: [RecorderPanel, RecorderResults, Header, Footer],
+  imports: [RecorderPanel, RecorderResults, Header, Footer, RecordingReminderDialog],
   templateUrl: './audio-recorder.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './audio-recorder.css',
+  providers: [RecordingLimitService],
 })
 export class AudioRecorder implements OnInit, OnDestroy {
 
@@ -35,6 +38,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   protected readonly noteService = inject(PhysicianNoteService);
   protected readonly recordingService = inject(RecordingService);
+  protected readonly recordingLimit = inject(RecordingLimitService);
 
   // Single source of truth for the recorder lifecycle.
   //   idle       -> nothing recorded yet
@@ -42,7 +46,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
   //   paused     -> capture suspended, can resume or stop
   //   processing -> Stop pressed, waiting for the physician note (spinner)
   //   done       -> note received OR not; everything locked
-    public phase = signal<RecorderPhase>('idle');
+  public phase = signal<RecorderPhase>('idle');
 
   // Each button reads exactly one of these.
   public canStart = computed(() => this.phase() === 'idle' || this.phase() === 'paused');
@@ -65,6 +69,11 @@ export class AudioRecorder implements OnInit, OnDestroy {
     this.chunkWorker.onmessage = (event: MessageEvent) => {
       //console.log('Processed chunk from worker:', event.data.message);
       //console.log('Received in component:', event.data);
+
+      if (typeof event.data === 'object' && event.data?.type === 'socket-closed') {
+        this.handleSocketClosed(event.data.code);
+        return;
+      }
 
       if (typeof event.data === 'string'){
 
@@ -97,8 +106,21 @@ export class AudioRecorder implements OnInit, OnDestroy {
       }
     };
   }
+
+  private handleSocketClosed(code: number): void {
+    const phase = this.phase();
+    if (phase !== 'recording' && phase !== 'paused') return; // normal close after Stop
+
+    this.recordingLimit.showMessage(
+      code === 1008
+        ? 'The maximum recording time has been reached. Your recording has been stopped and is being processed.'
+        : 'The connection to the server was lost. Your recording has been stopped.'
+    );
+    void this.stopAudio();
+  }
   
-    ngOnInit() {
+  ngOnInit() {
+    this.recordingService.reset();
     this.chunkWorker.postMessage({
       type: 'init',
       websocketUrl: environment.websocketUrl,
@@ -123,6 +145,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
     if (this.phase() === 'paused') {
       clearInterval(this.keepAlive);
       await this.audioContext?.resume();
+      this.recordingLimit.resume();
       this.phase.set('recording');
       return;
     }
@@ -175,10 +198,13 @@ export class AudioRecorder implements OnInit, OnDestroy {
     // Connect source -> worklet
     this.source.connect(this.node);
     this.source.connect(analyserNode); // Connect to analyser for visualizer
+    this.recordingLimit.start(() => void this.stopAudio());
+    if (this.phase() === 'paused') this.recordingLimit.pause();
   }
 
   async pauseAudio(): Promise<void> {
     if (this.phase() !== 'recording') return;
+    this.recordingLimit.pause();
     await this.audioContext?.suspend();
     this.phase.set('paused');
     this.keepAlive = setInterval(
@@ -187,6 +213,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
 
   async stopAudio(): Promise<void> {
 
+    this.recordingLimit.stop();
     console.log('Audio stopped. Waiting 3 seconds for workers to finish processing...');
 
     clearInterval(this.keepAlive);

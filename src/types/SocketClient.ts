@@ -23,8 +23,9 @@ export class SocketClient {
             console.error('WebSocket error:', error);
         };
 
-        this.socket.onclose = () => {
-            console.log('Disconnected from server');
+        this.socket.onclose = (event) => {
+            console.log('Disconnected from server', event.code, event.reason);
+            postMessage({ type: 'socket-closed', code: event.code, reason: event.reason });
         };
     }
 

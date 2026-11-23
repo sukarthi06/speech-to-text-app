@@ -16,6 +16,11 @@ export class RecordingService {
   readonly status = signal<DiarizationStatus>('idle');
   readonly diarization = signal<DiarizationChunk[] | null>(null);
 
+  reset(): void {
+    this.status.set('idle');
+    this.diarization.set(null);
+  }
+
   async waitForDiarization(recordingId: string): Promise<void> {
     this.status.set('waiting');
     this.diarization.set(null);
