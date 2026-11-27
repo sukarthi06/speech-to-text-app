@@ -6,6 +6,7 @@ import { AudioTranscript } from '../audio-transcript/audio-transcript';
 import { Icd10Codes } from '../icd10-codes/icd10-codes';
 import { PhysicianNotes } from '../physician-notes/physician-notes';
 import { SpeakerSegments } from '../speaker-segments/speaker-segments';
+import { DiarizationStatus } from '../../services/recording-service';
 
 type ResultTab = 'icd' | 'soap' | 'segments';
 
@@ -21,6 +22,7 @@ export class RecorderResults {
   readonly soapNote = input<SoapNote | null>(null);
   readonly diarization = input<DiarizationChunk[] | null>(null);
   readonly liveSegments = input<TranscriptSegment[]>([]);
+  readonly diarizationStatus = input<DiarizationStatus>('idle');
 
   protected readonly activeTab = signal<ResultTab>('soap');
 

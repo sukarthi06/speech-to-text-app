@@ -54,4 +54,12 @@ export class PatientService {
     return firstValueFrom(
       this.http.delete<void>(`${this.baseUrl}/${encodeURIComponent(patientId)}`));
   }
+
+  linkRecording(patientId: string, recordingId: string): Promise<void> {
+    return firstValueFrom(
+      this.http.post<void>(
+        `${this.baseUrl}/${encodeURIComponent(patientId)}/recordings`,
+        { recordingId }));
+  }
+  
 }

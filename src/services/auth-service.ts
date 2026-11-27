@@ -4,17 +4,19 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
 import { AuthResponse, LoginRequest } from '../types/auth-type';
 import { User } from '../types/user-type';
+import { PatientContextService } from './patient-context-service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.apiUrl;
-
-  private readonly token = signal<string | null>(null);
   private refreshInFlight: Promise<boolean> | null = null;
 
+  private readonly http = inject(HttpClient);
+  private readonly patientContext = inject(PatientContextService);
+
+  private readonly token = signal<string | null>(null);
   readonly user = signal<User | null>(null);
 
   readonly accessToken = this.token.asReadonly();
@@ -70,6 +72,7 @@ export class AuthService {
       // Ignore: the local session is cleared below regardless.
     } finally {
       this.token.set(null);
+      this.patientContext.clear();
     }
   }
 }

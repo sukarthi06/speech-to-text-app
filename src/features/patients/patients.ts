@@ -9,6 +9,8 @@ import { PatientActionResult, PatientActionSummary } from '../patient-action-sum
 import { PatientSearch } from '../patient-search/patient-search';
 import { PatientDialog } from '../patient-dialog/patient-dialog';
 import { PatientDeleteDialog, PatientDeleteStatus } from '../patient-delete-dialog/patient-delete-dialog';
+import { PatientContextService } from '../../services/patient-context-service';
+import { Router } from '@angular/router';
 
 // Patient data: kept in memory (signals) only. No console logging, no browser storage.
 // Search runs locally on the loaded list; the search text is never sent to the API.
@@ -22,6 +24,8 @@ import { PatientDeleteDialog, PatientDeleteStatus } from '../patient-delete-dial
 })
 export class Patients {
   private readonly patientService = inject(PatientService);
+  private readonly router = inject(Router);
+  private readonly patientContext = inject(PatientContextService);
 
   private readonly batchSize = 100;      // patients per API call
   private readonly maxPatients = 5000;   // safety cap so a huge list can't freeze the browser
@@ -32,7 +36,7 @@ export class Patients {
   protected readonly loading = signal(false);
   protected readonly loadError = signal<string | null>(null);
   protected readonly limitReached = signal(false);
-  protected readonly sortColumn = signal<SortColumn | null>(null);
+  protected readonly sortColumn = signal<SortColumn | null>('name');
   protected readonly sortDirection = signal<'asc' | 'desc'>('asc');
 
   protected readonly columns: { key: SortColumn; label: string; width: string }[] = [
@@ -41,7 +45,7 @@ export class Patients {
     { key: 'doB', label: 'Date of birth', width: '13%' },
     { key: 'sex', label: 'Sex', width: '9%' },
     { key: 'phone', label: 'Phone', width: '14%' },
-    { key: 'email', label: 'Email', width: '25%' }
+    { key: 'email', label: 'Email', width: '22%' }
   ];
 
   protected readonly searchText = signal('');
@@ -86,6 +90,11 @@ export class Patients {
       this.sortDirection.set('asc');
     }
     this.pageNumber.set(1);
+  }
+
+  protected startRecording(patient: PatientResponse): void {
+    this.patientContext.select(patient);
+    void this.router.navigate(['/recorder']);
   }
 
   protected goToPage(input: HTMLInputElement): void {

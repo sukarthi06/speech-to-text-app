@@ -63,6 +63,15 @@
                 <td>{{ p.phone ?? '—' }}</td>
                 <td>{{ p.email ?? '—' }}</td>
                 <td class="actions-col">
+                  <button type="button" class="btn btn-link record-button" aria-label="Record for this patient" title="Record"
+                    (click)="$event.stopPropagation(); startRecording(p)" (keydown.enter)="$event.stopPropagation()">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" />
+                      <path d="M19 11a7 7 0 0 1-14 0" />
+                      <path d="M12 18v3" />
+                    </svg>
+                  </button>
                   <button type="button" class="btn btn-link delete-button" aria-label="Delete patient" title="Delete"
                     (click)="$event.stopPropagation(); deleteDialog.open(p)" (keydown.enter)="$event.stopPropagation()">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

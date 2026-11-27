@@ -99,8 +99,24 @@
 }
 
 .actions-col {
-  width: 5%;
+  width: 8%;
   text-align: center;
+}
+
+.record-button {
+  padding: 0.25rem;
+  color: var(--brand-blue);
+  line-height: 1;
+}
+
+.record-button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.record-button:hover,
+.record-button:focus-visible {
+  color: var(--brand-blue-hover);
 }
 
 .delete-button {

@@ -12,10 +12,14 @@ import { RecorderResults } from '../recorder-results/recorder-results';
 import { AuthService } from '../../services/auth-service';
 import { RecordingLimitService } from '../../services/recording-limit-service';
 import { RecordingReminderDialog } from '../recording-reminder-dialog/recording-reminder-dialog';
+import { PatientContextService } from '../../services/patient-context-service';
+import { PatientService } from '../../services/patient-service';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-audio-recorder',
-  imports: [RecorderPanel, RecorderResults, Header, Footer, RecordingReminderDialog],
+  imports: [RecorderPanel, RecorderResults, Header, Footer,
+              RecordingReminderDialog, RouterLink],
   templateUrl: './audio-recorder.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './audio-recorder.css',
@@ -36,9 +40,11 @@ export class AudioRecorder implements OnInit, OnDestroy {
   private chunkCounter = 0;
   
   private readonly auth = inject(AuthService);
+  private readonly patientService = inject(PatientService);
   protected readonly noteService = inject(PhysicianNoteService);
   protected readonly recordingService = inject(RecordingService);
   protected readonly recordingLimit = inject(RecordingLimitService);
+  protected readonly patientContext = inject(PatientContextService);   
 
   // Single source of truth for the recorder lifecycle.
   //   idle       -> nothing recorded yet
@@ -58,6 +64,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
   public segments = signal<TranscriptSegment[]>([]);
   public soapNote = signal<SoapNote | null>(null);
   public icd10Codes = signal<Icd10Code[] | null>(null);
+  protected readonly linkWarning = signal<string | null>(null);
 
   constructor() {
     // Initialize worker
@@ -80,6 +87,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
         try {
           const parsed = JSON.parse(event.data);
           this.recordingId = parsed.Value;
+          this.linkToPatient(this.recordingId);
           console.log("RecordingId: " + this.recordingId);
           return;
         } catch (e) {
@@ -270,4 +278,18 @@ export class AudioRecorder implements OnInit, OnDestroy {
     this.soapNote.set(this.noteService.note()?.soapNote ?? null);
     this.icd10Codes.set(this.noteService.note()?.icd10Codes ?? null);
   }
+
+    // Sends IDs only. A failure never stops the recording.
+  private async linkToPatient(recordingId: string | null): Promise<void> {
+    const patient = this.patientContext.patient();
+    if (!patient || !recordingId) return;
+
+    this.linkWarning.set(null);
+    try {
+      await this.patientService.linkRecording(patient.patientId, recordingId);
+    } catch {
+      this.linkWarning.set("Couldn't link this recording to the patient.");
+    }
+  }
+
 }

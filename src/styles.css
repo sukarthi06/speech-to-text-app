@@ -19,3 +19,10 @@ body {
   --bs-btn-disabled-bg: var(--brand-blue);
   --bs-btn-disabled-border-color: var(--brand-blue);
 }
+
+/* Light blue surface: add this class to any element that should use it */
+.surface-blue {
+  background: #e6f1fb;
+  border: 1px solid #b5d4f4;
+  border-radius: 8px;
+}

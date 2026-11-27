@@ -6,9 +6,6 @@
 
 .recorder-results {
   overflow: hidden;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -18,8 +15,7 @@
   display: flex;
   gap: 6px;
   padding: 6px;
-  background: #e6f1fb;
-  border-bottom: 1px solid #b5d4f4;
+  background: #2c5d8f;
 }
 
 .recorder-results__tab {
@@ -31,24 +27,24 @@
   border-radius: 8px;
   background: none;
   font-size: 0.95rem;
-  color: #185fa5;
+  color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .recorder-results__tab:hover:not(.is-active) {
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
 
 .recorder-results__tab.is-active {
   background: #ffffff;
-  color: #0b2e59;
+  color: #2c5d8f;
   font-weight: 500;
-  box-shadow: 0 0 0 1px #b5d4f4;
 }
 
 .recorder-results__tab:focus-visible {
-  outline: 2px solid #378add;
+  outline: 2px solid #ffffff;
   outline-offset: 2px;
 }
 
@@ -56,7 +52,12 @@
   padding: 1px 7px;
   border-radius: 999px;
   font-size: 0.7rem;
-  background: #0b2e59;
+  background: #ffffff;
+  color: #2c5d8f;
+}
+
+.recorder-results__tab.is-active .recorder-results__badge {
+  background: #2c5d8f;
   color: #ffffff;
 }
 

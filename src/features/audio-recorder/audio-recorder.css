@@ -18,7 +18,33 @@
   min-height: calc(100vh - 70px);
 }
 
-.recorder-panel-host {
-  display: block;
+.recorder-panel-host {display: block;
   height: 240px;
+}
+
+.patient-banner {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid #b5d4f4;
+  border-radius: 8px;
+}
+
+.patient-banner .label,
+.patient-banner .mrn {
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+.no-patient {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+}
+
+.no-patient span {
+  color: #a32d2d;
 }
