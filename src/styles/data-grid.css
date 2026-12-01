@@ -1,0 +1,134 @@
+:root {
+  --app-data-grid-header-bg: #2c5d8f;
+}
+
+.app-data-grid__card {
+  border-color: #e5e7eb;
+}
+
+.app-data-grid__table {
+  table-layout: fixed;
+  min-width: 900px;
+}
+
+.app-data-grid__table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-data-grid__table thead th {
+  background: var(--app-data-grid-header-bg);
+  color: #fff;
+  font-weight: 500;
+  border-bottom-color: var(--app-data-grid-header-bg);
+}
+
+.app-data-grid__footer {
+  background: var(--app-data-grid-header-bg);
+  border-top-color: var(--app-data-grid-header-bg);
+}
+
+.app-data-grid__footer .text-secondary {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.app-data-grid__footer .btn-outline-secondary {
+  --bs-btn-color: #fff;
+  --bs-btn-border-color: rgba(255, 255, 255, 0.6);
+  --bs-btn-hover-color: var(--brand-blue);
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-border-color: #fff;
+  --bs-btn-active-color: var(--brand-blue);
+  --bs-btn-active-bg: #fff;
+  --bs-btn-active-border-color: #fff;
+  --bs-btn-disabled-color: rgba(255, 255, 255, 0.45);
+  --bs-btn-disabled-border-color: rgba(255, 255, 255, 0.3);
+}
+
+.app-data-grid__search {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.app-data-grid__search > input,
+.app-data-grid__search app-patient-search {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+}
+
+.app-data-grid__page-info {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.app-data-grid__page-jump {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.app-data-grid__page-jump input {
+  width: 3.5rem;
+  text-align: center;
+}
+
+.app-data-grid__sort-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.app-data-grid__sort-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.app-data-grid__sort-icon {
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
+.app-data-grid__sort-icon.active,
+.app-data-grid__sort-button:hover .app-data-grid__sort-icon {
+  opacity: 1;
+}
+
+.app-data-grid__table > tbody > tr > * {
+  --bs-table-bg: var(--surface-blue);
+}
+
+@media (max-width: 767.98px) {
+  .app-data-grid__footer {
+    align-items: stretch !important;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .app-data-grid__page-info {
+    justify-content: space-between;
+    white-space: normal;
+  }
+
+  .app-data-grid__footer .btn-group {
+    align-self: stretch;
+  }
+
+  .app-data-grid__footer .btn-group > .btn {
+    flex: 1;
+  }
+}

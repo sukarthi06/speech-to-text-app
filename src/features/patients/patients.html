@@ -22,20 +22,22 @@
     <div class="alert alert-danger" role="alert">{{ loadError() }}</div>
   }
 
-  <div class="search-row mb-3">
-      <app-patient-search [query]="searchText()" (queryChange)="onSearch($event)" />
+  <div class="search-row app-data-grid__search mb-3">
+    <app-patient-search [query]="searchText()" (queryChange)="onSearch($event)" />
   </div>
-  <div class="card">    
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
+
+  <div class="card app-data-grid__card">
+    <div class="table-responsive-lg">
+      <table class="table table-hover align-middle mb-0 app-data-grid__table">
         <thead>
           <tr>
             @for (col of columns; track col.key) {
               <th [style.width]="col.width"
                 [attr.aria-sort]="sortColumn() === col.key ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : null">
-                <button type="button" class="sort-button" (click)="onSort(col.key)">
+                <button type="button" class="sort-button app-data-grid__sort-button" (click)="onSort(col.key)">
                   {{ col.label }}
-                  <span class="sort-icon" [class.active]="sortColumn() === col.key" aria-hidden="true">
+                  <span class="sort-icon app-data-grid__sort-icon"
+                    [class.active]="sortColumn() === col.key" aria-hidden="true">
                     {{ sortColumn() === col.key ? (sortDirection() === 'asc' ? '▲' : '▼') : '↕' }}
                   </span>
                 </button>
@@ -101,9 +103,9 @@
       </table>
     </div>
 
-    <div class="card-footer d-flex justify-content-between align-items-center">
-      <div class="page-info small">
-        <label class="page-jump">
+    <div class="card-footer d-flex justify-content-between align-items-center app-data-grid__footer">
+      <div class="page-info small app-data-grid__page-info">
+        <label class="page-jump app-data-grid__page-jump">
           Page
           <input #pageInput type="number" class="form-control form-control-sm" min="1" [max]="pageCount()"
             [value]="pageNumber()" [disabled]="loading()" (change)="goToPage(pageInput)"
@@ -113,14 +115,14 @@
         <span>
           ·
           @if (searchText().trim()) {
-          {{ filteredPatients().length }} of {{ patients().length }} patients
+            {{ filteredPatients().length }} of {{ patients().length }} patients
           } @else {
-          {{ patients().length }} patients
+            {{ patients().length }} patients
           }
           @if (limitReached()) { (showing the first {{ patients().length }}) }
         </span>
       </div>
-    
+
       <div class="btn-group">
         <button class="btn btn-outline-secondary btn-sm" type="button" [disabled]="loading() || pageNumber() === 1"
           (click)="pageNumber.set(1)">First</button>
@@ -133,6 +135,7 @@
       </div>
     </div>
   </div>
+
   <app-patient-dialog #patientDialog (saved)="onPatientSaved()" />
   <app-patient-delete-dialog #deleteDialog (completed)="onPatientDeleted($event)" />
 </main>

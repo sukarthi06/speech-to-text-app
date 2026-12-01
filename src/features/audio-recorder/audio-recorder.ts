@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { TranscriptResponse, TranscriptSegment } from '../../types/transcript-segment';
 import { RecordingMetadata } from '../../types/audio-type';
@@ -14,7 +14,7 @@ import { RecordingLimitService } from '../../services/recording-limit-service';
 import { RecordingReminderDialog } from '../recording-reminder-dialog/recording-reminder-dialog';
 import { PatientContextService } from '../../services/patient-context-service';
 import { PatientService } from '../../services/patient-service';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-audio-recorder',
@@ -34,12 +34,16 @@ export class AudioRecorder implements OnInit, OnDestroy {
   private chunkWorker: Worker;
   private recordingId: string | null = null;
   private keepAlive?: ReturnType<typeof setInterval>;
+  // Set only while a socket connection is being opened.
+  private onSocketResult: ((opened: boolean) => void) | null = null;
 
   // Array to store all audio chunks
   allChunks: Float32Array[] = [];
   private chunkCounter = 0;
   
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly patientService = inject(PatientService);
   protected readonly noteService = inject(PhysicianNoteService);
   protected readonly recordingService = inject(RecordingService);
@@ -65,6 +69,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
   public soapNote = signal<SoapNote | null>(null);
   public icd10Codes = signal<Icd10Code[] | null>(null);
   protected readonly linkWarning = signal<string | null>(null);
+  protected readonly startError = signal<string | null>(null);
 
   constructor() {
     // Initialize worker
@@ -77,8 +82,17 @@ export class AudioRecorder implements OnInit, OnDestroy {
       //console.log('Processed chunk from worker:', event.data.message);
       //console.log('Received in component:', event.data);
 
+      if (typeof event.data === 'object' && event.data?.type === 'socket-open') {
+        this.settleSocket(true);
+        return;
+      }
+
       if (typeof event.data === 'object' && event.data?.type === 'socket-closed') {
-        this.handleSocketClosed(event.data.code);
+        if (this.onSocketResult) {
+          this.settleSocket(false); // closed before it ever opened
+        } else {
+          this.handleSocketClosed(event.data.code);
+        }
         return;
       }
 
@@ -129,17 +143,17 @@ export class AudioRecorder implements OnInit, OnDestroy {
   
   ngOnInit() {
     this.recordingService.reset();
-    this.chunkWorker.postMessage({
-      type: 'init',
-      websocketUrl: environment.websocketUrl,
-      accessToken: this.auth.accessToken()
-    });
   }
 
   ngOnDestroy(): void {
     clearInterval(this.keepAlive);
-    this.stream?.getTracks().forEach(t => t.stop());
-    this.audioContext?.close();
+    this.releaseAudio();
+
+    // Leaving without Stop: ending the worker drops the socket, and the server marks
+    // the recording Incomplete. While processing, 'stop' may still be on its way.
+    if (this.phase() !== 'processing') {
+      this.chunkWorker.terminate();
+    }
   }
 
   processAudioChunk(chunk: Float32Array) {    
@@ -159,34 +173,61 @@ export class AudioRecorder implements OnInit, OnDestroy {
     }
 
     if (this.phase() !== 'idle') return;
-    this.phase.set('recording');
+    this.phase.set('starting');
+    this.startError.set(null);
 
-    console.log("Recording started at:", new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    this.audioContext = new AudioContext();
+    try {
+      // Created first, while still inside the click.
+      const audioContext = new AudioContext();
+      this.audioContext = audioContext;
 
-    // Load your processor only once per context
-    await this.audioContext.audioWorklet.addModule('/assets/audio-processor.js');
+      // Load your processor only once per context
+      await audioContext.audioWorklet.addModule('/assets/audio-processor.js');
 
-    // Log the sample rate to verify it's correct -- Don't delete
-    //console.log('Audio context sample rate:', this.audioContext.sampleRate);
+      // Log the sample rate to verify it's correct -- Don't delete
+      //console.log('Audio context sample rate:', this.audioContext.sampleRate);
 
+      // Microphone before the server: if it is denied, no record is created.
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (this.destroyRef.destroyed) return this.releaseAudio();
+
+      // The HTTP interceptor does not cover WebSockets, so get a fresh token.
+      if (!await this.auth.refresh()) {
+        this.releaseAudio();
+        void this.router.navigate(['/login']);
+        return;
+      }
+      if (this.destroyRef.destroyed) return this.releaseAudio();
+
+      const opened = await this.connectSocket();
+      if (this.destroyRef.destroyed) return this.releaseAudio();
+      if (!opened) {
+        this.failStart("Couldn't connect to the server. Try again.");
+        return;
+      }
+
+      this.beginCapture(audioContext, this.stream);
+    } catch {
+      this.failStart("Couldn't start the microphone. Check the browser permission and try again.");
+    }
+  }
+
+  private beginCapture(audioContext: AudioContext, stream: MediaStream): void {
     // Create analyser node for visualizer
-    const analyserNode = this.audioContext.createAnalyser();
+    const analyserNode = audioContext.createAnalyser();
     analyserNode.fftSize = 2048;
-    analyserNode.smoothingTimeConstant = 0.55;    
+    analyserNode.smoothingTimeConstant = 0.55;
     this.analyser.set(analyserNode);
 
-    // Get microphone
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    this.source = this.audioContext.createMediaStreamSource(this.stream);
-    
+    this.source = audioContext.createMediaStreamSource(stream);
+
     // Create worklet node
-    this.node = new AudioWorkletNode(this.audioContext, 'audio-processor');
+    this.node = new AudioWorkletNode(audioContext, 'audio-processor');
 
     this.chunkWorker.postMessage({ type: 'start' });
 
     const metadata: RecordingMetadata = {
-      sampleRate: this.audioContext.sampleRate,
+      sampleRate: audioContext.sampleRate,
       channelCount: 1,
       bitsPerSample: 32,
       mimeType: 'audio/pcm',
@@ -195,9 +236,9 @@ export class AudioRecorder implements OnInit, OnDestroy {
     this.chunkWorker.postMessage({ type: 'metaData', RecordingMetadata: metadata });
 
     // Listen to messages
-    this.node.port.onmessage = (event) => {      
+    this.node.port.onmessage = (event) => {
       //console.log('Audio chunk:', event.data);
-      
+
       const audioChunk: Float32Array = event.data.data;
       //this.allChunks.push(audioChunk);
       this.processAudioChunk(audioChunk);
@@ -206,8 +247,39 @@ export class AudioRecorder implements OnInit, OnDestroy {
     // Connect source -> worklet
     this.source.connect(this.node);
     this.source.connect(analyserNode); // Connect to analyser for visualizer
+
+    this.phase.set('recording');
     this.recordingLimit.start(() => void this.stopAudio());
-    if (this.phase() === 'paused') this.recordingLimit.pause();
+    console.log("Recording started at:", new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+  }
+
+  private connectSocket(): Promise<boolean> {
+    return new Promise(resolve => {
+      this.onSocketResult = resolve;
+      this.chunkWorker.postMessage({
+        type: 'init',
+        websocketUrl: environment.websocketUrl,
+        accessToken: this.auth.accessToken()
+      });
+    });
+  }
+
+  private settleSocket(opened: boolean): void {
+    this.onSocketResult?.(opened);
+    this.onSocketResult = null;
+  }
+
+  private failStart(message: string): void {
+    this.releaseAudio();
+    this.startError.set(message);
+    this.phase.set('idle');
+  }
+
+  private releaseAudio(): void {
+    this.stream?.getTracks().forEach(track => track.stop());
+    if (this.audioContext?.state !== 'closed') void this.audioContext?.close();
+    this.stream = null;
+    this.audioContext = null;
   }
 
   async pauseAudio(): Promise<void> {

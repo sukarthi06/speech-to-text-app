@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, input, output, signal } from '@angular/core';
 
-export type RecorderPhase = 'idle' | 'recording' | 'paused' | 'processing' | 'done';
+export type RecorderPhase = 'idle' | 'starting' | 'recording' | 'paused' | 'processing' | 'done';
 
 const BAR_COUNT = 40;
 const FLAT = Array<number>(BAR_COUNT).fill(0);

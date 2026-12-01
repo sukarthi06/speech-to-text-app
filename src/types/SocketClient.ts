@@ -12,6 +12,7 @@ export class SocketClient {
 
         this.socket.onopen = () => {
             console.log('Connected to server');
+            postMessage({ type: 'socket-open' });
         };
 
         this.socket.onmessage = (event) => {

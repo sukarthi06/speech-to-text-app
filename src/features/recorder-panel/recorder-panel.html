@@ -6,12 +6,15 @@
     }
 
     @switch (phase()) {
-      @case ('idle') {
-        <p class="recorder-panel__hint">Press the microphone to start</p>
-      }
-      @case ('processing') {
-        <p class="recorder-panel__hint">Preparing your notes…</p>
-      }
+    @case ('idle') {
+    <p class="recorder-panel__hint">Press the microphone to start</p>
+    }
+    @case ('starting') {
+    <p class="recorder-panel__hint">Starting…</p>
+    }
+    @case ('processing') {
+    <p class="recorder-panel__hint">Preparing your notes…</p>
+    }
     }
   </div>
 
@@ -58,6 +61,7 @@
     <span class="recorder-panel__status" role="status">
       @switch (phase()) {
         @case ('idle') { Ready }
+        @case ('starting') { Starting… }
         @case ('recording') { <span class="recorder-panel__dot"></span>Rec }
         @case ('paused') { Paused }
         @case ('processing') { Processing… }

@@ -1,8 +1,11 @@
 /* You can add global styles to this file, and also import other style files */
+@import './styles/data-grid.css';
+
 :root {
   --brand-blue: #0b2e59;
   --brand-blue-hover: #082343;
   --page-bg: #f7f8fa;
+  --surface-blue: #e6f1fb;
 }
 
 body {
@@ -22,7 +25,7 @@ body {
 
 /* Light blue surface: add this class to any element that should use it */
 .surface-blue {
-  background: #e6f1fb;
+  background: var(--surface-blue);
   border: 1px solid #b5d4f4;
   border-radius: 8px;
 }
