@@ -40,13 +40,15 @@ export class Patients {
   protected readonly sortDirection = signal<'asc' | 'desc'>('asc');
 
   protected readonly columns: { key: SortColumn; label: string; width: string }[] = [
-    { key: 'name', label: 'Name', width: '22%' },
+    { key: 'name', label: 'Name', width: '21%' },
     { key: 'mrn', label: 'MRN', width: '12%' },
     { key: 'doB', label: 'Date of birth', width: '13%' },
     { key: 'sex', label: 'Sex', width: '9%' },
     { key: 'phone', label: 'Phone', width: '14%' },
-    { key: 'email', label: 'Email', width: '22%' }
+    { key: 'email', label: 'Email', width: '20%' }
   ];
+
+  protected readonly serialColumnWidth = '3%';
 
   protected readonly searchText = signal('');
 

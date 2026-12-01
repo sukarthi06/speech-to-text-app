@@ -1,4 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { PhysicianNote, PhysicianNoteStatus } from '../types/clinical-type';
 import { environment } from '../environments/environment';
 
@@ -6,7 +8,8 @@ import { environment } from '../environments/environment';
   providedIn: 'root',
 })
 export class PhysicianNoteService {
-  private readonly baseUrl = environment.physiciannoteservice; // adjust to your route
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiUrl}/api/physiciannoteservice/physician-note`;
 
   readonly note = signal<PhysicianNote | null>(null);
   readonly isPolling = signal(false);
@@ -46,16 +49,14 @@ export class PhysicianNoteService {
   }
 
   private async checkAvailability(recordingId: string): Promise<PhysicianNoteStatus> {
-    const res = await fetch(`${this.baseUrl}/${recordingId}/status`);
-    if (!res.ok) throw new Error(`Status check failed: ${res.status}`);
-    const isAvailable: boolean = await res.json();
+    const isAvailable = await firstValueFrom(
+      this.http.get<boolean>(`${this.baseUrl}/${recordingId}/status`),
+    );
     return { isAvailable };
   }
 
-  private async getNote(recordingId: string): Promise<PhysicianNote> {
-    const res = await fetch(`${this.baseUrl}/${recordingId}`);
-    if (!res.ok) throw new Error(`Note fetch failed: ${res.status}`);
-    return res.json();
+  private getNote(recordingId: string): Promise<PhysicianNote> {
+    return firstValueFrom(this.http.get<PhysicianNote>(`${this.baseUrl}/${recordingId}`));
   }
 
   private delay(ms: number): Promise<void> {

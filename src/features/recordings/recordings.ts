@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
 import { PageLayout } from '../../layout/page-layout/page-layout';
 import { MyRecordingsService } from '../../services/my-recordings-service';
 import { MyRecordingItem, MyRecordingsResponse } from '../../types/recording-list-type';
@@ -137,9 +137,9 @@ function searchableDate(value: string | null): string {
   if (!value) return '';
 
   const date = new Date(value);
-  const localized = Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
+  if (Number.isNaN(date.getTime())) return '';
 
-  return `${value} ${localized}`.toLowerCase();
+  return `${date.toLocaleString()} ${formatDate(date, 'medium', 'en-US')}`.toLowerCase();
 }
 
 function getSortValue(item: MyRecordingItem, column: SortColumn): SortValue {

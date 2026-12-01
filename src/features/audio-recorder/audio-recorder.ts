@@ -38,7 +38,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
   private onSocketResult: ((opened: boolean) => void) | null = null;
 
   // Array to store all audio chunks
-  allChunks: Float32Array[] = [];
+  //allChunks: Float32Array[] = [];
   private chunkCounter = 0;
   
   private readonly auth = inject(AuthService);
@@ -157,7 +157,7 @@ export class AudioRecorder implements OnInit, OnDestroy {
   }
 
   processAudioChunk(chunk: Float32Array) {    
-    this.allChunks.push(chunk);
+    // this.allChunks.push(chunk);
     this.chunkWorker.postMessage({ type:'send', chunkNumber: this.chunkCounter++, chunk: chunk });
   }
 
@@ -325,8 +325,8 @@ export class AudioRecorder implements OnInit, OnDestroy {
       this.chunkCounter = 0;
       console.log('Audio stopped');
 
-      console.log('Total chunks:', this.allChunks.length);
-      this.allChunks = [];
+      // console.log('Total chunks:', this.allChunks.length);
+      // this.allChunks = [];
     }, 3000);
 
     this.chunkWorker.postMessage({ type: 'stop' });

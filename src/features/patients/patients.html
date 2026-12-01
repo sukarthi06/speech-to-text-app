@@ -31,6 +31,7 @@
       <table class="table table-hover align-middle mb-0 app-data-grid__table">
         <thead>
           <tr>
+            <th scope="col" [style.width]="serialColumnWidth">No.</th>
             @for (col of columns; track col.key) {
               <th [style.width]="col.width"
                 [attr.aria-sort]="sortColumn() === col.key ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : null">
@@ -49,15 +50,16 @@
         <tbody>
           @if (loading()) {
             <tr>
-              <td colspan="7" class="text-center text-secondary py-5">
+              <td colspan="8" class="text-center text-secondary py-5">
                 <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                 Loading patients…
               </td>
             </tr>
           } @else {
-            @for (p of pagedPatients(); track p.patientId) {
+            @for (p of pagedPatients(); track p.patientId; let i = $index) {
               <tr class="patient-row" tabindex="0" title="Click to edit" (click)="patientDialog.openForEdit(p)"
                 (keydown.enter)="patientDialog.openForEdit(p)">
+                <td>{{ (pageNumber() - 1) * pageSize + i + 1 }}</td>
                 <td>{{ p.title }} {{ p.name }}</td>
                 <td>{{ p.mrn }}</td>
                 <td>{{ p.doB | date: 'mediumDate' : 'UTC' }}</td>
@@ -89,7 +91,7 @@
               </tr>
             } @empty {
               <tr>
-                <td colspan="7" class="text-secondary text-center py-4">
+                <td colspan="8" class="text-secondary text-center py-4">
                   @if (searchText().trim()) {
                     No patients match your search.
                   } @else {

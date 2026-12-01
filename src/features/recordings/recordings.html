@@ -84,10 +84,10 @@
                       {{ item.patient?.name ?? (result.patientDataUnavailable ? 'Unavailable' : 'Not linked') }}
                     </td>
                     <td>{{ item.patient?.mrn ?? '—' }}</td>
-                    <td>{{ item.recording.startedAt | date: 'medium' : 'UTC' }}</td>
+                    <td>{{ item.recording.startedAt | date: 'medium' }}</td>
                     <td>
                       @if (item.recording.stoppedAt) {
-                        {{ item.recording.stoppedAt | date: 'medium' : 'UTC' }}
+                        {{ item.recording.stoppedAt | date: 'medium' }}
                       } @else {
                         —
                       }

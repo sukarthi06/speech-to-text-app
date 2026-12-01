@@ -1,8 +1,7 @@
 export const environment = {
     production: false,
     apiUrl: 'http://localhost:5206',
-    websocketUrl: 'ws://localhost:5206/ws/recordings',
-    physiciannoteservice:'http://localhost:5202/api/physiciannoteservice/physician-note',
+    websocketUrl: 'ws://localhost:5206/ws/recordings',    
     environmentName: 'development',
     recording: {
         reminderAfterMinutes: 45,
