@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from '../guards/auth-guard';
 import { environment } from '../environments/environment';
+import { recordingSelectedGuard } from '../guards/recording-selected-guard';
 
 export const routes: Routes = [
     { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -11,7 +12,8 @@ export const routes: Routes = [
     },
     {
         path: 'recorder', canActivate: [authGuard], loadComponent:
-            () => import('../features/audio-recorder/audio-recorder').then(m => m.AudioRecorder)
+            () => import('../features/audio-recorder/audio-recorder')
+                    .then(m => m.AudioRecorder)
     },
     {
         path: 'patients', canActivate: [authGuard], loadComponent:
@@ -21,7 +23,14 @@ export const routes: Routes = [
         path: 'recordings',
         canActivate: [authGuard],
         loadComponent: () =>
-            import('../features/recordings/recordings').then(m => m.Recordings),
+            import('../features/recordings/recordings').then(m => m.Recordings)
+    },
+    {
+        path: 'recording-details',
+        canActivate: [authGuard, recordingSelectedGuard],
+        loadComponent: () =>
+            import('../features/recording-details/recording-details')
+                .then(m => m.RecordingDetails)
     },
 
     ...(environment.production ? [] : [

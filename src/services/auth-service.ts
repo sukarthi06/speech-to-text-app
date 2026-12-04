@@ -5,6 +5,7 @@ import { environment } from '../environments/environment';
 import { AuthResponse, LoginRequest } from '../types/auth-type';
 import { User } from '../types/user-type';
 import { PatientContextService } from './patient-context-service';
+import { RecordingContextService } from './recording-context-service';
 
 @Injectable({
   providedIn: 'root',
@@ -15,6 +16,7 @@ export class AuthService {
 
   private readonly http = inject(HttpClient);
   private readonly patientContext = inject(PatientContextService);
+  private readonly recordingContext = inject(RecordingContextService);
 
   private readonly token = signal<string | null>(null);
   readonly user = signal<User | null>(null);
@@ -73,6 +75,7 @@ export class AuthService {
     } finally {
       this.token.set(null);
       this.patientContext.clear();
+      this.recordingContext.clear();
     }
   }
 }

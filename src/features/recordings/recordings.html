@@ -74,6 +74,8 @@
                     </button>
                   </th>
                   }
+
+                  <th scope="col" [style.width]="actionColumnWidth"><span class="visually-hidden">Actions</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -91,11 +93,21 @@
                       } @else {
                         —
                       }
-                    </td>                    
+                    </td>
+                    <td class="text-center">
+                      <button type="button" class="btn btn-link view-button" aria-label="View recording details" title="View details"
+                        (click)="view(item)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+                    </td>
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="5" class="text-secondary text-center py-4">
+                    <td colspan="6" class="text-secondary text-center py-4">
                       @if (searchText().trim()) {
                         No recordings match your search.
                       } @else {

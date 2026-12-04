@@ -1,0 +1,115 @@
+@if (audioAccess.error()) {
+  <div class="alert alert-danger" role="alert">
+    Couldn't load the audio.
+    <button type="button" class="btn btn-link" (click)="audioAccess.reload()">Try again</button>
+  </div>
+} @else if (audioAccess.hasValue()) {
+  @switch (audioAccess.value().status) {
+    @case ('Available') {
+      <div class="player surface-blue">
+        <!-- crossorigin lets the bars read the audio when the API is on another address. -->
+        <audio #player preload="metadata" crossorigin="use-credentials" [attr.src]="audioUrl()"
+          (play)="onPlay()"
+          (pause)="playing.set(false)"
+          (timeupdate)="onTimeUpdate(player)"
+          (durationchange)="onDurationChange(player)"
+          (volumechange)="onVolumeChange(player)"
+          (canplay)="playerPhase.set('ready')"
+          (error)="onAudioError(player)"></audio>
+
+        <div class="player__bars" aria-hidden="true"
+          [class.is-paused]="!playing() && shownTime() > 0">
+          @for (level of levels(); track $index) {
+            <span class="player__bar" [style.height.px]="6 + level * 80"></span>
+          }
+        </div>
+
+        <div class="player__seek">
+          <span class="player__time">{{ formatTime(shownTime()) }}</span>
+          <input #position type="range" class="player__position" aria-label="Position"
+            min="0" step="0.1" [max]="duration()" [value]="shownTime()"
+            [attr.aria-valuetext]="formatTime(shownTime())"
+            [disabled]="!duration()"
+            (input)="drag(position.value)"
+            (change)="release(player, position.value)" />
+          <span class="player__time">{{ formatTime(duration()) }}</span>
+        </div>
+
+        <div class="player__controls">
+          <button type="button" class="player__speed" (click)="changeSpeed(player)">
+            Speed {{ speed() }}×
+          </button>
+
+          <div class="player__buttons">
+            <button type="button" class="player__btn player__btn--skip" aria-label="Back 10 seconds"
+              [disabled]="!duration()" (click)="skip(player, -1)">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4" />
+                <text x="12" y="15.5" text-anchor="middle" font-size="8" fill="currentColor" stroke="none">10</text>
+              </svg>
+            </button>
+
+            <button type="button" class="player__btn player__btn--toggle"
+              [class.is-playing]="playing()"
+              [attr.aria-label]="playing() ? 'Pause' : 'Play'"
+              [disabled]="!duration()" (click)="togglePlay(player)">
+              @if (playing()) {
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="5" width="4" height="14" rx="1" />
+                  <rect x="14" y="5" width="4" height="14" rx="1" />
+                </svg>
+              } @else {
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              }
+            </button>
+
+            <button type="button" class="player__btn player__btn--skip" aria-label="Forward 10 seconds"
+              [disabled]="!duration()" (click)="skip(player, 1)">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4" />
+                <text x="12" y="15.5" text-anchor="middle" font-size="8" fill="currentColor" stroke="none">10</text>
+              </svg>
+            </button>
+          </div>
+
+          <div class="player__volume">
+            <button type="button" class="player__mute" [attr.aria-label]="muted() ? 'Unmute' : 'Mute'"
+              (click)="toggleMute(player)">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 5 6 9H3v6h3l5 4z" />
+                @if (muted() || volume() === 0) {
+                  <path d="m16 9 6 6m0-6-6 6" />
+                } @else {
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+                }
+              </svg>
+            </button>
+            <input #loudness type="range" class="player__loudness" aria-label="Volume"
+              min="0" max="1" step="0.05" [value]="muted() ? 0 : volume()"
+              (input)="changeVolume(player, loudness.value)" />
+          </div>
+        </div>
+
+        @if (playerPhase() === 'failed') {
+          <div class="alert alert-danger mb-0 mt-3" role="alert">
+            Couldn't play the audio.
+            <button type="button" class="btn btn-link" (click)="reconnect(player)">Try again</button>
+          </div>
+        }
+      </div>
+    }
+    @case ('NotReady') {
+      <p class="text-secondary">Audio isn't available yet.</p>
+    }
+    @case ('Deleted') {
+      <p class="text-secondary">Audio is no longer available.</p>
+    }
+  }
+} @else {
+  <p class="text-secondary">Checking audio…</p>
+}

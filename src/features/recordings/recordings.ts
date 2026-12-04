@@ -3,7 +3,8 @@ import { DatePipe, formatDate } from '@angular/common';
 import { PageLayout } from '../../layout/page-layout/page-layout';
 import { MyRecordingsService } from '../../services/my-recordings-service';
 import { MyRecordingItem, MyRecordingsResponse } from '../../types/recording-list-type';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { RecordingContextService } from '../../services/recording-context-service';
 
 type SortColumn = 'startedAt' | 'stoppedAt' | 'patient' | 'mrn';
 type SortDirection = 'asc' | 'desc';
@@ -18,6 +19,8 @@ type SortValue = string | number | null;
 })
 export class Recordings {
   private readonly recordingsService = inject(MyRecordingsService);
+  private readonly recordingContext = inject(RecordingContextService);
+  private readonly router = inject(Router);
 
   protected readonly response = signal<MyRecordingsResponse | null>(null);
   protected readonly loading = signal(true);
@@ -34,13 +37,14 @@ export class Recordings {
     label: string;
     width: string;
   }[] = [
-      { key: 'patient', label: 'Patient', width: '32%' },
+      { key: 'patient', label: 'Patient', width: '24%' },
       { key: 'mrn', label: 'MRN', width: '19%' },
       { key: 'startedAt', label: 'Started', width: '23%' },
       { key: 'stoppedAt', label: 'Stopped', width: '23%' },      
     ];
 
   protected readonly serialColumnWidth = '3%';
+  protected readonly actionColumnWidth = '8%';
 
   protected readonly filteredRecordings = computed(() => {
     const items = this.response()?.items ?? [];
@@ -100,6 +104,11 @@ export class Recordings {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  protected view(item: MyRecordingItem): void {
+    this.recordingContext.select(item);
+    void this.router.navigate(['/recording-details']);
   }
 
   protected onSearch(text: string): void {

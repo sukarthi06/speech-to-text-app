@@ -1,0 +1,15 @@
+.view-button {
+  padding: 0.25rem;
+  color: var(--brand-blue);
+  line-height: 1;
+}
+
+.view-button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.view-button:hover,
+.view-button:focus-visible {
+  color: var(--brand-blue-hover);
+}
