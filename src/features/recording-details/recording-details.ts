@@ -6,6 +6,7 @@ import { RecordingContextService } from '../../services/recording-context-servic
 import { RecordingResultsService } from '../../services/recording-results-service';
 import { RecorderResults } from '../recorder-results/recorder-results';
 import { RecordingPlayer } from '../recording-player/recording-player';
+import { formatRecordingDuration } from '../../utils/recording-duration';
 
 @Component({
   selector: 'app-recording-details',
@@ -35,4 +36,6 @@ export class RecordingDetails {
     this.noteResource.reload();
     this.diarizationResource.reload();
   }
+
+  protected readonly formatDuration = formatRecordingDuration;
 }

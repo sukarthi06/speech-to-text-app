@@ -86,4 +86,29 @@ export class SpeakerSegments {
     const total = Math.floor(seconds);
     return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
   }
+
+  // Splits the text so the template can wrap matches in <mark>. Builds plain text
+  // pieces only, never HTML, because transcripts are patient data.
+  protected highlight(text: string): { text: string; match: boolean }[] {
+    const query = this.query().trim();
+    if (!query) return [{ text, match: false }];
+
+    const parts: { text: string; match: boolean }[] = [];
+    const lowerText = text.toLowerCase();
+    const lowerQuery = query.toLowerCase();
+    let position = 0;
+
+    while (position < text.length) {
+      const found = lowerText.indexOf(lowerQuery, position);
+      if (found === -1) {
+        parts.push({ text: text.slice(position), match: false });
+        break;
+      }
+      if (found > position) parts.push({ text: text.slice(position, found), match: false });
+      parts.push({ text: text.slice(found, found + query.length), match: true });
+      position = found + query.length;
+    }
+
+    return parts;
+  }
 }

@@ -88,6 +88,13 @@
   color: #1e293b;
 }
 
+.speaker-segment__highlight {
+  background: #ffe58f;
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 2px;
+}
+
 .speaker-segments__empty {
   margin: 0;
   padding: 1.5rem;

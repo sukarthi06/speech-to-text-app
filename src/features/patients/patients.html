@@ -50,7 +50,7 @@
         <tbody>
           @if (loading()) {
             <tr>
-              <td colspan="8" class="text-center text-secondary py-5">
+              <td colspan="9" class="text-center text-secondary py-5">
                 <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                 Loading patients…
               </td>
@@ -61,6 +61,7 @@
                 (keydown.enter)="patientDialog.openForEdit(p)">
                 <td>{{ (pageNumber() - 1) * pageSize + i + 1 }}</td>
                 <td>{{ p.title }} {{ p.name }}</td>
+                <td>{{ p.recordingCount || '' }}</td>
                 <td>{{ p.mrn }}</td>
                 <td>{{ p.doB | date: 'mediumDate' : 'UTC' }}</td>
                 <td>{{ p.sex ?? '—' }}</td>
@@ -91,7 +92,7 @@
               </tr>
             } @empty {
               <tr>
-                <td colspan="8" class="text-secondary text-center py-4">
+                <td colspan="9" class="text-secondary text-center py-4">
                   @if (searchText().trim()) {
                     No patients match your search.
                   } @else {

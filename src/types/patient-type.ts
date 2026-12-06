@@ -19,7 +19,7 @@ export interface PatientRequest {
   addressLine2: string | null;
   city: string | null;
   state: string | null;
-  zip: string | null;
+  zip: string | null;  
 }
 
 export interface PatientResponse extends PatientRequest {
@@ -27,6 +27,7 @@ export interface PatientResponse extends PatientRequest {
   organizationId: string;
   createdAt: string;           // ISO UTC
   lastModifiedAt: string | null;
+  recordingCount: number;
 }
 
 export interface SearchPatientsRequest {

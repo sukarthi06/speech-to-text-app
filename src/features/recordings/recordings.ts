@@ -5,8 +5,9 @@ import { MyRecordingsService } from '../../services/my-recordings-service';
 import { MyRecordingItem, MyRecordingsResponse } from '../../types/recording-list-type';
 import { Router, RouterLink } from '@angular/router';
 import { RecordingContextService } from '../../services/recording-context-service';
+import { formatRecordingDuration, recordingDurationMs } from '../../utils/recording-duration';
 
-type SortColumn = 'startedAt' | 'stoppedAt' | 'patient' | 'mrn';
+type SortColumn = 'startedAt' | 'stoppedAt' | 'patient' | 'mrn' | 'duration';
 type SortDirection = 'asc' | 'desc';
 type SortValue = string | number | null;
 
@@ -37,10 +38,11 @@ export class Recordings {
     label: string;
     width: string;
   }[] = [
-      { key: 'patient', label: 'Patient', width: '24%' },
-      { key: 'mrn', label: 'MRN', width: '19%' },
-      { key: 'startedAt', label: 'Started', width: '23%' },
-      { key: 'stoppedAt', label: 'Stopped', width: '23%' },      
+      { key: 'patient', label: 'Patient', width: '20%' },
+      { key: 'mrn', label: 'MRN', width: '14%' },
+      { key: 'startedAt', label: 'Started', width: '22%' },
+      { key: 'stoppedAt', label: 'Stopped', width: '22%' },
+      { key: 'duration', label: 'Duration', width: '10%' }    
     ];
 
   protected readonly serialColumnWidth = '3%';
@@ -140,6 +142,8 @@ export class Recordings {
   protected setPage(page: number): void {
     this.pageNumber.set(Math.max(1, Math.min(page, this.pageCount())));
   }
+
+  protected readonly formatDuration = formatRecordingDuration;
 }
 
 function searchableDate(value: string | null): string {
@@ -148,7 +152,7 @@ function searchableDate(value: string | null): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
 
-  return `${date.toLocaleString()} ${formatDate(date, 'medium', 'en-US')}`.toLowerCase();
+  return `${date.toLocaleString()} ${formatDate(date, 'MMM dd, yyyy, hh:mm:ss a', 'en-US')}`.toLowerCase();
 }
 
 function getSortValue(item: MyRecordingItem, column: SortColumn): SortValue {
@@ -161,6 +165,8 @@ function getSortValue(item: MyRecordingItem, column: SortColumn): SortValue {
       return item.patient?.name || null;
     case 'mrn':
       return item.patient?.mrn || null;
+    case 'duration':
+      return recordingDurationMs(item);
   }
 }
 

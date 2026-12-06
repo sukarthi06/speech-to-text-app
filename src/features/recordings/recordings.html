@@ -86,14 +86,15 @@
                       {{ item.patient?.name ?? (result.patientDataUnavailable ? 'Unavailable' : 'Not linked') }}
                     </td>
                     <td>{{ item.patient?.mrn ?? '—' }}</td>
-                    <td>{{ item.recording.startedAt | date: 'medium' }}</td>
+                    <td>{{ item.recording.startedAt | date: 'MMM dd, yyyy, hh:mm:ss a' }}</td>
                     <td>
                       @if (item.recording.stoppedAt) {
-                        {{ item.recording.stoppedAt | date: 'medium' }}
+                        {{ item.recording.stoppedAt | date: 'MMM dd, yyyy, hh:mm:ss a' }}
                       } @else {
                         —
                       }
                     </td>
+                    <td>{{ formatDuration(item) }}</td>
                     <td class="text-center">
                       <button type="button" class="btn btn-link view-button" aria-label="View recording details" title="View details"
                         (click)="view(item)">
@@ -107,7 +108,7 @@
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="6" class="text-secondary text-center py-4">
+                    <td colspan="7" class="text-secondary text-center py-4">
                       @if (searchText().trim()) {
                         No recordings match your search.
                       } @else {

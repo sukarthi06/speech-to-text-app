@@ -41,11 +41,12 @@ export class Patients {
 
   protected readonly columns: { key: SortColumn; label: string; width: string }[] = [
     { key: 'name', label: 'Name', width: '21%' },
+    { key: 'recordingCount', label: 'Recordings', width: '8%' },
     { key: 'mrn', label: 'MRN', width: '12%' },
     { key: 'doB', label: 'Date of birth', width: '13%' },
     { key: 'sex', label: 'Sex', width: '9%' },
     { key: 'phone', label: 'Phone', width: '14%' },
-    { key: 'email', label: 'Email', width: '20%' }
+    { key: 'email', label: 'Email', width: '14%' }
   ];
 
   protected readonly serialColumnWidth = '3%';
@@ -167,9 +168,10 @@ function matchesPhone(phone: string | null | undefined, digits: string): boolean
   return digits.length >= 3 ? phoneDigits.includes(digits) : phoneDigits.startsWith(digits);
 }
 
-type SortColumn = 'name' | 'mrn' | 'doB' | 'sex' | 'phone' | 'email';
+type SortColumn = 'name' | 'mrn' | 'doB' | 'sex' | 'phone' | 'email' | 'recordingCount';
 
 function sortValue(p: PatientResponse, column: SortColumn): string | null {
+  if (column === 'recordingCount') return p.recordingCount > 0 ? String(p.recordingCount) : null;
   return column === 'phone' ? p.phone?.replace(/\D/g, '') || null : p[column];
 }
 

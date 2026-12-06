@@ -31,7 +31,7 @@
           <span class="speaker-segment__time">{{ formatTime(segment.start) }}</span>
           <div class="speaker-segment__body">
             <span class="speaker-segment__label">{{ speakerName(segment.speaker) }}</span>
-            <p class="speaker-segment__text">{{ segment.text }}</p>
+            <p class="speaker-segment__text">@for (part of highlight(segment.text); track $index) {@if (part.match) {<mark class="speaker-segment__highlight">{{ part.text }}</mark>} @else {{{ part.text }}}}</p>
           </div>
         </div>
       }@empty {
